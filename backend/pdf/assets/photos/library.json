@@ -1,0 +1,17 @@
+[
+  {"file": "thailand_cover.png", "role": "cover", "keywords": ["pattaya"], "caption": "Pattaya Bay", "credit": "Cover · Pattaya Bay: RussianSpy (CC BY-SA 4.0)"},
+  {"file": "thailand_hero.png", "role": "hero", "keywords": ["pattaya"], "caption": "Pattaya Beach", "credit": "Overview · Pattaya Beach: Slyronit (CC BY-SA 4.0)"},
+  {"file": "thailand_day1.png", "role": "day", "keywords": ["alcazar", "alkazar"], "caption": "Alcazar Show, Pattaya", "credit": "Alcazar Show: Andyindia (CC BY-SA 3.0)"},
+  {"file": "thailand_day2.png", "role": "day", "keywords": ["coral island", "ko lan", "koh lan", "koh larn"], "caption": "Ko Lan (Coral Island)", "credit": "Ko Lan: Supanut Arunoprayote (CC BY-SA 4.0)"},
+  {"file": "thailand_day3.png", "role": "day", "keywords": ["nong nooch"], "caption": "Nong Nooch Tropical Garden", "credit": "Nong Nooch: VN.NguyenDucDuy (CC BY-SA 4.0)"},
+  {"file": "thailand_day4.png", "role": "day", "keywords": ["safari world"], "caption": "Safari World, Bangkok", "credit": "Safari World: XerxesII (CC BY-SA 4.0)"},
+  {"file": "thailand_day5.png", "role": "day", "keywords": ["marble temple", "wat benchamabophit"], "caption": "Marble Temple, Bangkok", "credit": "Marble Temple: Philip Nalangan (CC BY 4.0)"},
+
+  {"file": "montenegro_cover.jpeg", "role": "cover", "keywords": ["kotor"], "caption": "Bay of Kotor", "credit": ""},
+  {"file": "montenegro_hero.jpeg", "role": "hero", "keywords": ["kotor"], "caption": "Kotor and its bay", "credit": ""},
+  {"file": "montenegro_day1.jpeg", "role": "day", "keywords": ["rozafa", "shkoder", "shkodra"], "caption": "Rozafa Castle, Shkoder", "credit": ""},
+  {"file": "montenegro_day2.jpeg", "role": "day", "keywords": ["ulcinj"], "caption": "Ulcinj Old Town", "credit": ""},
+  {"file": "montenegro_day3.jpeg", "role": "day", "keywords": ["sveti stefan"], "caption": "Sveti Stefan", "credit": ""},
+  {"file": "montenegro_day4.jpeg", "role": "day", "keywords": ["perast", "our lady of the rocks"], "caption": "Our Lady of the Rocks, Perast", "credit": ""},
+  {"file": "montenegro_day5.jpeg", "role": "day", "keywords": ["podgorica", "millennium bridge"], "caption": "Millennium Bridge, Podgorica", "credit": ""}
+]

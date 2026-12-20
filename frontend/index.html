@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Romford Holidays – AI Itinerary Creation System</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/romford-icon.svg" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=2026122001" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="/static/img/romford_logo_light.png" alt="Romford Holidays" class="brand-logo" />
+        <small>AI Itinerary System</small>
+      </div>
+      <button class="nav-btn active" data-view="dashboard"><span data-icon="dashboard"></span>Dashboard</button>
+      <button class="nav-btn" data-view="chatbot"><span data-icon="chat"></span>AI Chatbot</button>
+      <button class="nav-btn" data-view="editor"><span data-icon="edit"></span>Itinerary Editor</button>
+      <button class="nav-btn" data-view="library"><span data-icon="library"></span>Itinerary Library</button>
+      <button class="nav-btn nav-sub" data-view="images"><span data-icon="image"></span>Image Database</button>
+      <button class="nav-btn" data-view="ai-settings"><span data-icon="settings"></span>AI Settings</button>
+    </aside>
+
+    <main class="main-content">
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view-section active">
+        <h2>Operations Dashboard</h2>
+        <div class="grid-3">
+          <div class="card">
+            <label>Quick Actions</label>
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+              <button class="btn btn-accent" onclick="switchView('chatbot')">Open AI Itinerary Chatbot</button>
+              <button class="btn btn-outline" onclick="switchView('library')">Search Saved Itineraries</button>
+            </div>
+          </div>
+          <div class="card">
+            <label>Active AI Provider</label>
+            <div id="dash-ai-status" style="margin-top:8px;">Loading...</div>
+          </div>
+          <div class="card">
+            <label>Database</label>
+            <div id="dash-db-status" style="margin-top:8px;">Loading...</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Recent Itineraries</h3>
+          <div id="dash-recent-list">Loading...</div>
+        </div>
+      </section>
+
+      <!-- SECTION B: AI CHATBOT -->
+      <section id="view-chatbot" class="view-section">
+        <h2>Section B: AI Itinerary Chatbot</h2>
+        <div class="card">
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
+            <select id="chat-thread-select" style="max-width:320px;"></select>
+            <button class="btn btn-outline btn-sm" id="chat-new-thread-btn"><span data-icon="plus"></span>New Enquiry Chat</button>
+            <button class="btn btn-outline btn-sm" id="chat-rename-thread-btn" title="Rename this chat"><span data-icon="edit"></span>Rename</button>
+            <button class="btn btn-outline btn-sm btn-danger-outline" id="chat-delete-thread-btn" title="Delete this chat"><span data-icon="trash"></span>Delete chat</button>
+            <span id="chat-linked-badge" class="badge">Standalone Enquiry</span>
+          </div>
+
+          <div class="card" id="chat-intake-card" style="margin-bottom:12px;">
+            <strong>Step 1: Enquiry Intake Form</strong>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; margin-top:8px;">
+              <input id="intake-start-city" placeholder="Start city" />
+              <input id="intake-start-date" type="date" placeholder="Start date" />
+              <input id="intake-nights" type="number" min="1" placeholder="No. of nights" />
+              <input id="intake-countries" placeholder="Countries (comma separated)" />
+              <input id="intake-must-include" placeholder="Must include places" />
+              <input id="intake-max-drive" type="number" step="0.5" placeholder="Max driving hours/day" />
+              <input id="intake-end-city" placeholder="End city" />
+            </div>
+            <textarea id="intake-extras" style="margin-top:8px; min-height:40px;" placeholder="Additional customer requirements"></textarea>
+            <div style="margin-top:8px;">
+              <button class="btn btn-primary btn-sm" id="intake-submit-btn">Start Chat with These Details</button>
+            </div>
+          </div>
+
+          <div class="chat-box" id="chat-messages"></div>
+
+          <div class="chat-composer">
+            <textarea id="chat-input" rows="2" placeholder="Message the AI: add a requirement or change anything (e.g. 'Add Rhine Falls on Day 5' or 'Make hotels 4-star')..."></textarea>
+            <div class="chat-composer-actions">
+              <button class="btn btn-primary" id="chat-send-btn" title="Send (Enter)"><span data-icon="send"></span>Send</button>
+              <span class="composer-divider" aria-hidden="true"></span>
+              <button class="btn btn-accent" id="chat-generate-pdf-btn" title="Create the customer PDF from this chat"><span data-icon="pdf"></span><span class="btn-label">Generate Itinerary PDF</span></button>
+            </div>
+          </div>
+          <div class="chat-composer-hint">Enter to send · Shift+Enter for a new line</div>
+          <div id="chat-pdf-links" class="chat-pdf-links"></div>
+        </div>
+      </section>
+
+      <!-- COMMON EDITOR & PDF -->
+      <section id="view-editor" class="view-section">
+        <h2>Common Itinerary Editor &amp; PDF Export</h2>
+        <div id="editor-empty" class="card">Select an itinerary from the Dashboard or Library, or create one via Form / Chatbot.</div>
+        <div id="editor-workspace" style="display:none;">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <h3 id="ed-header-title" style="margin:0;">Itinerary</h3>
+                <span id="ed-status-badge" class="badge">draft</span>
+                <span id="ed-region-badge" class="badge">OTHER</span>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <label style="margin:0;">Version:</label>
+                <select id="ed-version-select" style="width:auto;"></select>
+                <button class="btn btn-outline btn-sm" id="ed-open-chat-btn">Open in Chatbot</button>
+                <button class="btn btn-primary btn-sm" id="ed-save-version-btn">Save New Version</button>
+                <button class="btn btn-accent btn-sm" id="ed-approve-btn">Approve Itinerary</button>
+              </div>
+            </div>
+            <div id="ed-warnings-box" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="card">
+            <h3>Core Details &amp; Regional PDF Export</h3>
+            <div class="grid-3">
+              <div><label>Title</label><input id="ed-title" /></div>
+              <div><label>Destination Country</label><input id="ed-country" /></div>
+              <div><label>Cities</label><input id="ed-cities" /></div>
+              <div><label>Days</label><input id="ed-days-count" type="number" min="1" /></div>
+              <div><label>Nights</label><input id="ed-nights-count" type="number" min="0" /></div>
+              <div><label>Change Summary</label><input id="ed-change-summary" value="Manual edit" /></div>
+            </div>
+            <div class="grid-2" style="margin-top:10px;">
+              <div><label>Inclusions (one per line)</label><textarea id="ed-inclusions"></textarea></div>
+              <div><label>Exclusions (one per line)</label><textarea id="ed-exclusions"></textarea></div>
+            </div>
+            <div class="grid-2" style="margin-top:10px;">
+              <div><label>Important Travel Info (Customer PDF)</label><textarea id="ed-important-info"></textarea></div>
+              <div><label>Internal Staff Notes (Never in PDF)</label><textarea id="ed-internal-notes"></textarea></div>
+            </div>
+
+            <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <label style="margin:0;">PDF Template:</label>
+              <select id="ed-pdf-template" style="width:auto;">
+                <option value="">Auto (by Destination)</option>
+                <option value="europe">Europe (Euro Drive &amp; Heritage)</option>
+                <option value="thailand_malaysia">Thailand &amp; Malaysia (SE Asia)</option>
+                <option value="africa">Africa Safari</option>
+                <option value="central_asia">Central Asia Silk Road</option>
+                <option value="other">Other International</option>
+              </select>
+              <button class="btn btn-primary" id="ed-generate-pdf-btn">Generate PDF</button>
+              <span id="ed-pdf-links"></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <h3 style="margin:0;">Day-by-Day Schedule</h3>
+              <button class="btn btn-outline btn-sm" id="ed-add-day-btn">+ Add Day</button>
+            </div>
+            <div id="ed-days-container"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIBRARY -->
+      <section id="view-library" class="view-section">
+        <h2>Central Itinerary Library</h2>
+        <p class="lib-intro">Itineraries are filed into region folders automatically when they are saved: a Swiss trip goes to Europe, a Bangkok trip to Far East.</p>
+        <div class="card">
+          <div class="grid-3">
+            <div><label>Search Keyword</label><input id="lib-q" placeholder="Title, country, city..." /></div>
+            <div><label>Country</label><input id="lib-country" placeholder="e.g. Switzerland" /></div>
+            <div><label>Travel Date</label><input id="lib-travel-date" type="date" /></div>
+            <div><label>Duration (Days)</label><input id="lib-days" type="number" min="1" /></div>
+            <div style="display:flex; align-items:flex-end;">
+              <button class="btn btn-primary" id="lib-search-btn">Search</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div id="lib-crumb" class="lib-crumb"></div>
+          <div id="lib-results">Loading...</div>
+        </div>
+      </section>
+
+      <!-- IMAGE DATABASE (under Itinerary Library) -->
+      <section id="view-images" class="view-section">
+        <h2>Image Database</h2>
+        <p class="lib-intro">Pictures for the PDFs, in the same region folders as the Itinerary Library. Open a folder, then a country, and add pictures by uploading files or pasting links (Google Images links are downloaded and saved automatically). When you make a PDF and choose <strong>Manually</strong>, you pick from here.</p>
+        <div id="imgdb-root"></div>
+      </section>
+
+      <!-- AI SETTINGS -->
+      <section id="view-ai-settings" class="view-section">
+        <h2>Admin: Multi-AI Provider Settings</h2>
+        <div class="card">
+          <p style="margin-top:0; color:var(--muted);">Configure OpenAI, Anthropic Claude, Google Gemini, and OmniRoute. API keys are encrypted on the backend and never exposed to browser JavaScript.</p>
+          <div id="ai-providers-list">Loading...</div>
+        </div>
+        <div class="card">
+          <h3>Recent AI Usage &amp; Error Logs</h3>
+          <div id="ai-usage-logs">Loading...</div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/static/js/icons.js?v=2026122001"></script>
+  <script src="/static/js/api.js?v=2026120501"></script>
+  <script src="/static/js/chatbot.js?v=2026122001"></script>
+  <script src="/static/js/editor.js?v=2026122001"></script>
+  <script src="/static/js/library.js?v=2026120501"></script>
+  <script src="/static/js/images.js?v=2026122001"></script>
+  <script src="/static/js/settings.js?v=2026121001"></script>
+  <script src="/static/js/app.js?v=2026122001"></script>
+</body>
+</html>
